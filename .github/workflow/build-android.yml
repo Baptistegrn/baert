@@ -1,0 +1,49 @@
+name: Build android
+
+#TODO : call it on correct event
+on:
+  workflow_call:
+
+jobs:
+  build-android:
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [armeabi-v7a, arm64-v8a, x86, x86_64]
+
+    runs-on: ubuntu-latest
+    name: "android-${{ matrix.abi }} / release"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache CMake dependencies
+        uses: actions/cache@v4
+        with:
+          path: .cmake-cache/cpm
+          key: cpm-${{ runner.os }}
+          restore-keys: |
+            cpm-
+
+      - name: Configure
+        env:
+          CPM_SOURCE_CACHE: ${{ github.workspace }}/.cmake-cache/cpm
+        run: >
+          cmake -S . -B build
+          -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake"
+          -DANDROID_ABI=${{ matrix.abi }}
+          -DANDROID_PLATFORM=android-21
+          -DANDROID_STL=c++_shared
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --target ShadowWizardMoneyGangShowdown  --parallel
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          #TODO : maybe use a path configured by cmake ?
+          name: ShadowWizardMoneyGangShowdown-android-${{ matrix.abi }}
+          path: build/
+          if-no-files-found: error

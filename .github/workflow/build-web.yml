@@ -1,0 +1,46 @@
+
+name: Build web
+
+#TODO : call it on correct event
+on:
+  workflow_call:
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    name: "wasm / release"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup emsdk
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 5.0.7
+
+      - name: Cache CMake dependencies
+        uses: actions/cache@v4
+        with:
+          path: .cmake-cache/cpm
+          key: cpm-${{ runner.os }}
+          restore-keys: |
+            cpm-
+
+      - name: Configure
+        env:
+          CPM_SOURCE_CACHE: ${{ github.workspace }}/.cmake-cache/cpm
+        #TODO : maybe add an option for threads ?
+        run: >
+          emcmake cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        #TODO : maybe use a path configured by cmake ?
+        with:
+          name: ShadowWizardMoneyGangShowdown-wasm
+          path: build/
+          if-no-files-found: error
