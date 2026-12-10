@@ -30,6 +30,9 @@ STANDARD_PLATFORMS = [
 
 ANDROID_ABIS = ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"]
 IGNORED_SUFFIXES = {".lib", ".exp", ".pdb", ".a", ".ilk", ".obj", ".o", ".cmake", ".txt", ".json", ".ninja"}
+IGNORED_NAMES = {"Makefile"}
+IGNORED_DIRS = {"CMakeFiles"}
+
 @contextmanager
 def log_group(title: str):
     print(f"::group::{title}")
@@ -40,7 +43,11 @@ def log_group(title: str):
 
 
 def is_valid_binary(file: Path, suffix: str | None = None) -> bool:
-    if not file.is_file() in file.parts:
+    if (
+        not file.is_file()
+        or file.name in IGNORED_NAMES
+        or any(part in IGNORED_DIRS for part in file.parts)
+    ):
         return False
     return file.suffix == suffix if suffix else file.suffix not in IGNORED_SUFFIXES
 
