@@ -55,12 +55,16 @@ jobs:
           -DMI_OSX_INTERPOSE=OFF
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --target ShadowWizardMoneyGangShowdown -- -jobs $(sysctl -n hw.ncpu)
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         #TODO : maybe use a path configured by cmake ?
         with:
           name: ShadowWizardMoneyGangShowdown-ios-${{ matrix.arch }}
-          path: build/
+          path: |
+            build/game/
+            !build/game/**/CMakeFiles/**
+            !build/game/**/*.cmake
+            !build/game/**/Makefile
           if-no-files-found: error

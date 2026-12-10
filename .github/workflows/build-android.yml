@@ -45,5 +45,5 @@ jobs:
         with:
           #TODO : maybe use a path configured by cmake ?
           name: ShadowWizardMoneyGangShowdown-android-${{ matrix.abi }}
-          path: build/
+          path: build/out
           if-no-files-found: error

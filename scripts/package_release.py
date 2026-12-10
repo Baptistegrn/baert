@@ -3,10 +3,9 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
-#TODO : improve code of india
-
 ARTIFACTS_DIR = Path("artifacts")
 OUTPUT_DIR = Path("release-assets")
+STAGE_DIR = Path("staging")
 
 # where android app shema is
 ANDROID_SRC_DIR = Path("android-project")
@@ -25,7 +24,8 @@ STANDARD_PLATFORMS = [
     "windows-x64",
     "windows-arm64",
     "ios-arm64",
-    "wasm",
+    # uncommon this if wasm build work
+    #"wasm",
 ]
 
 ANDROID_ABIS = ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"]
@@ -38,14 +38,18 @@ def log_group(title: str):
     finally:
         print("::endgroup::")
 
+
 def is_valid_binary(file: Path, suffix: str | None = None) -> bool:
-    if not file.is_file() or "CMakeFiles" in file.parts:
+    if not file.is_file() in file.parts:
         return False
     return file.suffix == suffix if suffix else file.suffix not in IGNORED_SUFFIXES
+
 
 def copy_tree(src: Path, dst: Path) -> None:
     if src.is_dir():
         shutil.copytree(src, dst, dirs_exist_ok=True, copy_function=shutil.copy2)
+
+
 def copy_artifacts(src_dir: Path, dst_dir: Path, suffix: str | None = None) -> None:
     if not src_dir.is_dir():
         return
@@ -55,38 +59,38 @@ def copy_artifacts(src_dir: Path, dst_dir: Path, suffix: str | None = None) -> N
             shutil.copy2(file, dst_dir / file.name)
 
 
-def prepare_standard(platform: str, stage_dir: Path) -> None:
-    copy_artifacts(ARTIFACTS_DIR / f"{PREFIX}-{platform}", stage_dir)
-def prepare_android(stage_dir: Path) -> None:
-    android_dst = stage_dir / "android"
-    copy_tree(ANDROID_SRC_DIR, android_dst)
-    copy_tree(GAME_ASSETS_DIR, android_dst / "app/src/main/assets")
+def prepare_standard(platform: str) -> None:
+    with log_group(f"Staging {platform}"):
+        copy_artifacts(ARTIFACTS_DIR / f"{PREFIX}-{platform}", STAGE_DIR / platform)
 
-    for abi in ANDROID_ABIS:
-        copy_artifacts(
-            ARTIFACTS_DIR / f"{PREFIX}-android-{abi}",
-            android_dst / "app/src/main/jniLibs" / abi,
-            suffix=".so",
-            )
-def package_platform(platform: str, version: str, prepare_fn) -> None:
-    with log_group(f"Packaging {platform}"):
-        stage_dir = Path(f"staging_{platform}")
-        stage_dir.mkdir(parents=True, exist_ok=True)
 
-        prepare_fn(stage_dir)
+def prepare_android() -> None:
+    with log_group("Staging android"):
+        android_dst = STAGE_DIR / "android"
+        copy_tree(ANDROID_SRC_DIR, android_dst)
+        copy_tree(GAME_ASSETS_DIR, android_dst / "app/src/main/assets")
 
-        archive = OUTPUT_DIR / f"{PREFIX}-{platform}-{version}"
-        shutil.make_archive(str(archive), "zip", root_dir=stage_dir)
+        for abi in ANDROID_ABIS:
+            copy_artifacts(
+                ARTIFACTS_DIR / f"{PREFIX}-android-{abi}",
+                android_dst / "app/src/main/jniLibs" / abi,
+                suffix=".so",
+                )
 
 
 def main() -> None:
     version = sys.argv[1].lstrip("v")
     OUTPUT_DIR.mkdir(exist_ok=True)
+    STAGE_DIR.mkdir(exist_ok=True)
 
     for platform in STANDARD_PLATFORMS:
-        package_platform(platform, version, lambda d, p=platform: prepare_standard(p, d))
+        prepare_standard(platform)
 
-    package_platform("android", version, prepare_android)
+    prepare_android()
+
+    with log_group("Creating global release archive"):
+        archive = OUTPUT_DIR / f"{PREFIX}-{version}"
+        shutil.make_archive(str(archive), "zip", root_dir=STAGE_DIR)
 
 
 if __name__ == "__main__":
