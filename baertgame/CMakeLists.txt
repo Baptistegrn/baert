@@ -7,7 +7,9 @@ add_library(BaertGame STATIC
 target_include_directories(BaertGame PUBLIC
         ${CMAKE_SOURCE_DIR}
 )
-
+if(BAERTGAME_USE_MIMALLOC AND WIN32)
+    target_sources(BaertGame PRIVATE mimalloc_new_delete.cpp)
+endif()
 
 CPMAddPackage(
         NAME SDL3

@@ -13,6 +13,10 @@ endif ()
 
 option(BAERTGAME_USE_MIMALLOC "Use mimalloc instead of malloc in operator new/delete" ON)
 
+if(ANDROID OR EMSCRIPTEN)
+    set(BAERTGAME_USE_MIMALLOC OFF CACHE BOOL "" FORCE)
+endif()
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON) # Lto in release

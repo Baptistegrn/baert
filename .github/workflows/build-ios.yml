@@ -43,12 +43,16 @@ jobs:
           cmake -S . -B build
           -G Xcode
           -DCMAKE_SYSTEM_NAME=iOS
+          -DCMAKE_SYSTEM_PROCESSOR=${{ matrix.arch }}
           -DCMAKE_OSX_SYSROOT=iphoneos
           -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }}
           -DCMAKE_OSX_DEPLOYMENT_TARGET=17.5
           -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_CONFIGURATION_TYPES=Release
           -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
           -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO
+          -DBOOST_CONTEXT_ARCHITECTURE=arm64 -DBOOST_CONTEXT_ABI=aapcs
+          -DMI_OSX_INTERPOSE=OFF
 
       - name: Build
         run: cmake --build build --config Release --parallel
