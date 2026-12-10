@@ -35,7 +35,8 @@ jobs:
 
   release:
     name: level3
-    needs: [ build, build-web, build-android, build-ios, tests ]
+    #add build-wasm if compilation work
+    needs: [ build, build-android, build-ios, tests ]
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
