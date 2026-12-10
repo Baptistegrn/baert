@@ -11,6 +11,9 @@ if(BAERTGAME_USE_MIMALLOC AND WIN32)
     target_sources(BaertGame PRIVATE mimalloc_new_delete.cpp)
 endif()
 
+#auto static
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+
 CPMAddPackage(
         NAME SDL3
         VERSION 3.4.22
