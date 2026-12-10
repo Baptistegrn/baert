@@ -7,10 +7,6 @@ target_include_directories(BaertGame PUBLIC
         ${CMAKE_SOURCE_DIR}
 )
 
-if(BAERTGAME_USE_MIMALLOC AND WIN32)
-    target_sources(BaertGame PRIVATE mimalloc_new_delete.cpp)
-endif()
-
 #auto static
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
@@ -19,25 +15,26 @@ CPMAddPackage(
         VERSION 3.4.22
         URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.22.tar.gz
         OPTIONS
-        "SDL_STATIC ON"
-        "SDL_SHARED OFF"
-        "SDL_TESTS OFF"
+            "SDL_STATIC ON"
+            "SDL_SHARED OFF"
+            "SDL_TESTS OFF"
 )
 
 CPMAddPackage(
         NAME SDL3_image
+        VERSION 3.2.4
         URL https://github.com/libsdl-org/SDL_image/releases/download/release-3.2.4/SDL3_image-3.2.4.tar.gz
         OPTIONS
-        "BUILD_SHARED_LIBS OFF"
-        "SDLIMAGE_VENDORED ON"
-        "SDLIMAGE_DEPS_SHARED OFF"
-        "SDLIMAGE_INSTALL OFF"
-        "SDLIMAGE_SAMPLES OFF"
-        "SDLIMAGE_STRICT ON"
-        "SDLIMAGE_AVIF OFF"
-        "SDLIMAGE_TIF OFF"
-        "SDLIMAGE_WEBP OFF"
-        "SDLIMAGE_JXL OFF"
+            "BUILD_SHARED_LIBS OFF"
+            "SDLIMAGE_VENDORED ON"
+            "SDLIMAGE_DEPS_SHARED OFF"
+            "SDLIMAGE_INSTALL OFF"
+            "SDLIMAGE_SAMPLES OFF"
+            "SDLIMAGE_STRICT ON"
+            "SDLIMAGE_AVIF OFF"
+            "SDLIMAGE_TIF OFF"
+            "SDLIMAGE_WEBP OFF"
+            "SDLIMAGE_JXL OFF"
 )
 if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
     target_link_libraries(SDL3_image-static PUBLIC
@@ -48,15 +45,16 @@ endif ()
 
 CPMAddPackage(
         NAME SDL3_mixer
+        VERSION 3.2.4
         URL https://github.com/libsdl-org/SDL_mixer/releases/download/release-3.2.4/SDL3_mixer-3.2.4.tar.gz
         OPTIONS
-        "SDLMIXER_VENDORED OFF"
-        "SDLMIXER_FLAC OFF"
-        "SDLMIXER_OPUS OFF"
-        "SDLMIXER_MOD OFF"
-        "SDLMIXER_MIDI OFF"
-        "SDLMIXER_GME OFF"
-        "SDLMIXER_WAVPACK OFF"
+            "SDLMIXER_VENDORED OFF"
+            "SDLMIXER_FLAC OFF"
+            "SDLMIXER_OPUS OFF"
+            "SDLMIXER_MOD OFF"
+            "SDLMIXER_MIDI OFF"
+            "SDLMIXER_GME OFF"
+            "SDLMIXER_WAVPACK OFF"
 )
 
 CPMAddPackage(
@@ -64,9 +62,9 @@ CPMAddPackage(
         VERSION 1.92.0
         URL https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-cmake.tar.xz
         OPTIONS
-        "BOOST_ENABLE_CMAKE ON"
-        "BOOST_SKIP_INSTALL_RULES ON"
-        "BOOST_INCLUDE_LIBRARIES asio;unordered;leaf;interprocess"
+            "BOOST_ENABLE_CMAKE ON"
+            "BOOST_SKIP_INSTALL_RULES ON"
+            "BOOST_INCLUDE_LIBRARIES asio;unordered;leaf;interprocess"
 )
 
 CPMAddPackage(
@@ -97,11 +95,11 @@ if (BAERTGAME_USE_MIMALLOC)
             VERSION 3.7.2
             URL https://github.com/microsoft/mimalloc/archive/refs/tags/v3.7.2.tar.gz
             OPTIONS
-            "MI_OPT_SIMD ON"
-            "MI_BUILD_SHARED OFF"
-            "MI_BUILD_STATIC ON"
-            "MI_BUILD_TESTS OFF"
-            "MI_BUILD_OBJECT OFF" # for ios error
+                "MI_OPT_SIMD ON"
+                "MI_BUILD_SHARED OFF"
+                "MI_BUILD_STATIC ON"
+                "MI_BUILD_TESTS OFF"
+                "MI_BUILD_OBJECT OFF" # fixes ios error
     )
     target_link_libraries(BaertGame PUBLIC mimalloc-static)
     target_compile_definitions(BaertGame PUBLIC BAERTGAME_USE_MIMALLOC)

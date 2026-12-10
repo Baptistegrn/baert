@@ -1,2 +1,5 @@
 # ignore CPM in the language count as its a vendored dependency
 cmake/CPM.cmake linguist-vendored
+
+# ignore android-project
+android-project linguist-vendored

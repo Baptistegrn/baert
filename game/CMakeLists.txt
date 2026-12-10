@@ -1,6 +1,10 @@
+set(GAME_SOURCES
+        src/main.cpp
+)
+
 if(ANDROID)
     add_library(ShadowWizardMoneyGangShowdown SHARED
-            src/main.cpp
+            ${GAME_SOURCES}
     )
 
     set_target_properties(ShadowWizardMoneyGangShowdown PROPERTIES
@@ -15,7 +19,7 @@ if(ANDROID)
     )
 else()
     add_executable(ShadowWizardMoneyGangShowdown
-            src/main.cpp
+            ${GAME_SOURCES}
     )
 endif()
 
@@ -29,7 +33,6 @@ if(EMSCRIPTEN)
     )
 endif()
 
-target_link_libraries(ShadowWizardMoneyGangShowdown
-        PRIVATE
+target_link_libraries(ShadowWizardMoneyGangShowdown PRIVATE
         BaertGame
 )

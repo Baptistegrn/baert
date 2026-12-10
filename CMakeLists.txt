@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(
-        BaertGame
+project(BaertGame
         VERSION 0.1.0
         LANGUAGES CXX C
 )
@@ -10,8 +9,9 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set(CMAKE_MACOSX_BUNDLE OFF)
 endif ()
 
-
 option(BAERTGAME_USE_MIMALLOC "Use mimalloc instead of malloc in operator new/delete" ON)
+option(BAERTGAME_TESTS "Build tests" ON)
+option(BAERTGAME_GAME "Build game" ON)
 
 if(ANDROID OR EMSCRIPTEN)
     set(BAERTGAME_USE_MIMALLOC OFF CACHE BOOL "" FORCE)
@@ -31,6 +31,12 @@ include(cmake/CPM.cmake)
 include(CTest)
 
 add_subdirectory(baertgame)
-add_subdirectory(tests)
 add_subdirectory(cooker)
-add_subdirectory(game)
+
+if (BAERTGAME_GAME)
+    add_subdirectory(game)
+endif()
+
+if(BAERTGAME_TESTS AND NOT ANDROID OR Emscripten OR iOS)
+    add_subdirectory(tests)
+endif()
