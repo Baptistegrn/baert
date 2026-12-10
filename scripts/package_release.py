@@ -24,7 +24,7 @@ STANDARD_PLATFORMS = [
     "windows-x64",
     "windows-arm64",
     "ios-arm64",
-    # uncommon this if wasm build work
+    # uncomment this if wasm build work
     #"wasm",
 ]
 

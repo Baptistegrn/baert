@@ -27,7 +27,7 @@ if(EMSCRIPTEN)
     #default html by emcripten TODO :create html file for our game
     set_target_properties(ShadowWizardMoneyGangShowdown PROPERTIES SUFFIX ".html")
     target_link_options(ShadowWizardMoneyGangShowdown PRIVATE
-            #uncommon this if our game use too much memory (very slow)
+            # uncomment this if our game use too much memory (very slow)
             #-sINITIAL_MEMORY=128MB
             #-sALLOW_MEMORY_GROWTH=1
     )
