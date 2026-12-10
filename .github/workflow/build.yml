@@ -29,8 +29,6 @@ jobs:
 
   tests:
     name: level2
-    permissions:
-      contents: write
     needs: [ build ]
     uses: ./.github/workflows/tests.yml
 
