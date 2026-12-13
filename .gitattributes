@@ -2,4 +2,4 @@
 cmake/CPM.cmake linguist-vendored
 
 # ignore android-project
-android-project linguist-vendored
+android-project/** linguist-vendored
