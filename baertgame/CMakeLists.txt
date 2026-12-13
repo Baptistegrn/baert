@@ -11,6 +11,37 @@ target_include_directories(BaertGame PUBLIC
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
 CPMAddPackage(
+        NAME             diligentcore
+        GITHUB_REPOSITORY DiligentGraphics/DiligentCore
+        GIT_TAG          API256021          # must be a tag or branch name for a shallow clone
+        GIT_SHALLOW      TRUE            # --depth 1
+        GIT_PROGRESS     TRUE            # optional, shows clone progress
+)
+
+target_include_directories(BaertGame PUBLIC
+        ${diligentcore_SOURCE_DIR}
+        ${diligenttools_SOURCE_DIR}
+        ${diligentfx_SOURCE_DIR}
+)
+
+target_compile_definitions(BaertGame PUBLIC
+        UNICODE
+)
+
+CPMAddPackage(
+        NAME hlslpp
+        VERSION 3.9
+        URL https://github.com/redorav/hlslpp/archive/refs/tags/3.9.tar.gz
+        DOWNLOAD_ONLY YES
+)
+
+if (hlslpp_ADDED AND NOT TARGET hlslpp::hlslpp)
+    add_library(hlslpp INTERFACE)
+    add_library(hlslpp::hlslpp ALIAS hlslpp)
+    target_include_directories(hlslpp SYSTEM INTERFACE ${hlslpp_SOURCE_DIR}/include)
+endif ()
+
+CPMAddPackage(
         NAME SDL3
         VERSION 3.4.22
         URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.22.tar.gz
@@ -83,11 +114,22 @@ target_link_libraries(BaertGame PUBLIC
         SDL3::SDL3-static
         SDL3_image::SDL3_image-static
         SDL3_mixer::SDL3_mixer-static
+        Diligent-BuildSettings
+        Diligent-Common
+        Diligent-BasicPlatform
+        Diligent-GraphicsTools
         Boost::unordered
         Boost::asio
         fmt::fmt
         quill::quill
+        hlslpp::hlslpp
 )
+
+if (WIN32)
+    target_link_libraries(BaertGame PUBLIC
+            Diligent-GraphicsEngineD3D11-static
+    )
+endif ()
 
 if (BAERTGAME_USE_MIMALLOC)
     CPMAddPackage(
