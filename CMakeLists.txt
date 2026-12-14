@@ -14,6 +14,9 @@ option(BAERTGAME_TESTS "Build tests" ON)
 option(BAERTGAME_GAME "Build game" ON)
 
 if(ANDROID OR EMSCRIPTEN)
+    if (BAERTGAME_USE_MIMALLOC)
+        message(WARNING "mimalloc is not supported on Android or Emscripten, disabling")
+    endif ()
     set(BAERTGAME_USE_MIMALLOC OFF CACHE BOOL "" FORCE)
 endif()
 
@@ -21,12 +24,13 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON) # Lto in release
 
- set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
 if(ANDROID)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
+set(FETCHCONTENT_QUIET OFF)
 include(cmake/CPM.cmake)
 include(CTest)
 
